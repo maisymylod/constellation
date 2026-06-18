@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python:
+    name: Python — tests + quality gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -e ".[dev]"
+      - name: Tests + quality gate (detection floors + coverage >= 65%)
+        run: pytest --cov=constellation --cov-report=term-missing --cov-fail-under=65
+      - name: Eval — regenerate real metrics
+        run: python -m constellation.eval artifacts
+      - name: Upload metrics
+        uses: actions/upload-artifact@v4
+        with:
+          name: anomaly-metrics
+          path: artifacts/
+
+  console:
+    name: Console — typecheck + build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: console
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm install
+      - run: npm run build
+
+  schema:
+    name: Schema — sql/init.sql matches code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Verify sql/init.sql matches the code-generated DDL
+        run: |
+          bash scripts/gen_sql.sh /tmp/init.sql
+          diff sql/init.sql /tmp/init.sql

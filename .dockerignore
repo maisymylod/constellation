@@ -1,0 +1,11 @@
+.git
+.venv
+venv
+__pycache__
+*.pyc
+artifacts
+console/node_modules
+console/dist
+.pytest_cache
+.coverage
+htmlcov
