@@ -110,6 +110,12 @@ GitHub Actions runs three jobs; the build fails on regression:
 Python · scikit-learn · pandas/numpy · FastAPI · Redpanda (Kafka) ·
 TimescaleDB · React + TypeScript + Vite · Docker Compose · GitHub Actions.
 
+## Deployment and configuration
+
+Environment variables (`KAFKA_BOOTSTRAP`, `TELEMETRY_TOPIC`, `PG_DSN`), the
+docker-compose services and ports, run order, and a troubleshooting table are in
+[docs/deployment.md](docs/deployment.md).
+
 ## Project layout
 
 ```
